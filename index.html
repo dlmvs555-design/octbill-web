@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a3d8f">
+<title>OctBill</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--b:#0a3d8f;--m:#7b0127;--bg:#f1f4fb;--mu:#5b6b85}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:#111;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{background:var(--b);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;flex:1}header button{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:8px 11px;font-size:15px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #dde3ef;position:sticky;top:56px;z-index:4}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;font-weight:600;color:var(--mu);font-size:14px}.tabs .on{color:var(--b);border-bottom:3px solid var(--b)}
+main{padding:12px;max-width:640px;margin:auto}.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--mu)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g .f{grid-column:span 2}.g .h{grid-column:span 1}
+label{display:block;font-size:12px;color:var(--mu);border:1.5px solid #cfd8ea;border-radius:12px;padding:6px 10px;background:#f7faff}
+input,select,textarea{width:100%;border:0;background:none;font:inherit;color:#111;outline:0;padding:2px 0}
+.stats{display:flex;background:#fff;border-radius:14px;margin-bottom:12px;text-align:center}.stats div{flex:1;padding:10px 2px;font-size:12px;color:var(--mu)}.stats b{display:block;font-size:20px;color:var(--b)}
+.chips button{border:1.5px solid #cfd8ea;background:#eef3fc;color:var(--b);font-weight:700;border-radius:20px;padding:6px 12px;margin:6px 6px 0 0}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.row b{background:var(--b);color:#fff;border-radius:16px;padding:4px 12px;font-size:13px}
+.del{border:0;background:#fde8e8;color:#b00;border-radius:8px;padding:6px 10px}
+.add{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));background:var(--m);color:#fff;border:0;border-radius:28px;padding:14px 20px;font-weight:700;font-size:16px;box-shadow:0 3px 8px #0004}
+.bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dde3ef}
+.bar button{flex:1;padding:14px;border:0;border-radius:14px;color:#fff;font-weight:700;font-size:15px}.p1{background:var(--b)}.p2{background:var(--m)}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{flex:1;padding:10px;border:1.5px solid #cfd8ea;background:#f7faff;border-radius:10px;font-weight:700;color:var(--mu)}.seg .on{background:var(--b);color:#fff;border-color:var(--b)}
+.d5{display:grid;grid-template-columns:50px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--mu)}
+.cd{padding:0;overflow:hidden;border:1px solid #dde3ef;scroll-margin-top:112px}.cd.op{border:2px solid var(--b)}
+.sm{display:flex;align-items:center;gap:10px;padding:9px 10px}.cd.op .sm{display:none}.pn{display:none;padding:10px}.cd.op .pn{display:block}
+.nm{background:var(--b);color:#fff;border-radius:16px;min-width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:14px}
+.md{flex:1;min-width:0}.md b,.md small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.md small,.rt small{color:var(--mu);font-size:12px}.rt{text-align:right}.rt b{display:block}
+.mu{flex:1;color:var(--mu);font-size:12px;padding-left:8px}.ib{border:0;background:#eef3fc;color:var(--b);border-radius:8px;padding:6px 10px;margin-right:6px;font-weight:700}
+.chips{display:flex;overflow-x:auto;margin:8px 0}.chips button{white-space:nowrap;flex:none}
+.sl{font-size:12px;color:var(--mu);margin:4px 0}.sl b{color:#111;margin-left:6px}.g3{display:grid;grid-template-columns:1.2fr .8fr .9fr;gap:8px}.d5 .sp{grid-column:2/4}
+.kb .bar,.kb .add{display:none!important}
+#dp{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:15;border:0;padding:0;-webkit-appearance:none;appearance:none;font-size:16px}#dp.on{pointer-events:auto}
+#tt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:30;pointer-events:none}#tt.on{opacity:1}
+.mb{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:20}.mc{background:#fff;border-radius:14px;padding:16px;width:min(92vw,420px);max-height:80vh;overflow:auto}.mc input{border:1.5px solid #cfd8ea;border-radius:10px;padding:10px;margin:8px 0}.mr{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.mr button,.lk{border:0;border-radius:10px;padding:10px 16px;background:#eef3fc;color:var(--b);font-weight:700;text-decoration:none}.mr .p1,.lk.p1{background:var(--b);color:#fff}
+.ld{display:flex;align-items:center;border-bottom:1px solid #eef;padding:8px 0}.ld div{flex:1}.ld small{display:block;color:var(--mu)}
+</style></head><body>
+<header><h1>OctBill</h1><button onclick="sv()">💾 Save</button><button onclick="ld()">📂 Load</button><button onclick="clr()">⋮ Clear</button></header>
+<div class="tabs" id="tabs"></div><main id="app"></main><input type="date" id="dp" onchange="dpDone(this.value)" onblur="setTimeout(dpOff,200)">
+<button class="add" id="add" onclick="addRow()">+ Add</button>
+<div class="bar" id="bar"></div>
+<script>
+const $=id=>document.getElementById(id),T=['Employee','TA Bill','Contingent','OT Voucher'];
+const today=(d=new Date())=>[d.getDate(),d.getMonth()+1,d.getFullYear()].map((n,i)=>String(n).padStart(i<2?2:4,'0')).join('-');
+const blank=()=>({emp:{month:today()},ta:[{date:today()}],cj:[{date:today()}],ot:{type:'C',cls:'C'},otd:Array.from({length:14},()=>({}))});
+const fix=s=>{s.emp=s.emp||{};s.ta=s.ta&&s.ta.length?s.ta:[{date:today()}];s.cj=s.cj&&s.cj.length?s.cj:[{date:today()}];s.ot=Object.assign({type:'C',cls:'C'},s.ot);s.otd=Array.from({length:14},(_,i)=>(s.otd||[])[i]||{});return s};
+const fresh=!localStorage.getItem('octbill');
+let S=fix(JSON.parse(localStorage.getItem('octbill')||'null')||blank()),tab=0;
+const OP={ta:fresh?0:-1,cj:fresh?0:-1,ot:-1},MT=[],ME=[],LAST={};
+const sync=()=>localStorage.setItem('octbill',JSON.stringify(S));
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const E=[['name','Your Name','t','f'],['id','Employee ID No.','a'],['desig','Designation','t'],['dept','Department','t'],['div','Division','t'],['hq','Headquarters','t','f'],['pay','Basic Pay','n'],['scale','Scale','t'],['month','Bill month','d'],['appt','Date of appointment','d']];
+const TA=[['date','Date of journey','d'],['by','Journey done by','t'],['left','Time left','t'],['arr','Time arrived','t'],['from','From station','t'],['to','To station','t'],['pct','TA percentage','t'],['amt','Amount','t']];
+const CJ=[['date','Date','d'],['by','Journey done by','t'],['from','From station','t'],['to','To station','t'],['km','KM','n'],['amt','Amount','n']];
+const HINT={'ta.by':'BY ROAD, TO','ta.pct':'100','ta.arr':'18:30','ta.left':'09:30','cj.by':'e.g. BUS','ot.reason':'DUE TO VACANCY'};
+const RF={C:'CONTINUOUS','EI-S':'EI - SINGLE REST','EI-D':'EI - DOUBLE REST',I:'INTERMITTENT'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const n=v=>parseFloat(String(v||'').replace('½','.5'))||0,fm=v=>Math.round(v*100)/100;
+const gv=p=>p.split('.').reduce((o,x)=>o&&o[x],S)||{};
+const setp=(p,v)=>{const a=p.split('.'),k=a.pop();a.reduce((o,x)=>o[x],S)[k]=v};
+const setv=(p,v)=>{setp(p,v);const e=document.querySelector(`[data-p="${p}"]`);if(e&&e.value!==v)e.value=v};
+const isTo=m=>String(m.by||'').trim().toUpperCase()=='TO';
+const dash=v=>!String(v||'').trim()||String(v).trim()=='-';
+const parse=s=>{const t=String(s||'').trim();if(!t||t.includes('-'))return 0;let a=1;for(const x of t.replace(/%/g,'').split('*')){const q=x.trim(),v=q===''?NaN:Number(q);if(isNaN(v))return 0;a*=v}return a};
+const pctText=s=>!String(s||'').trim()?'':isNaN(Number(s))?String(s).trim():String(s).trim()+'%';
+const extraDays=m=>{if(!isTo(m))return 0;const a=pd(m.date),b=pd(m.left);return a&&b?Math.max(0,Math.round((b-a)/864e5)):0};
+const daysN=e=>new Set(e.map(m=>(m.date||'').trim()).filter(Boolean)).size+e.reduce((a,m)=>a+extraDays(m),0);
+const fld=(p,k,l,t='t',c='h')=>{const g=p.replace(/\.\d+$/,''),v=gv(p)[k]??'',to=g=='ta'&&k=='left'&&isTo(gv(p)),tt=to?'d':t,
+ h=to?'Pick date':tt=='d'?'Tap to pick date':HINT[g+'.'+k]||'';
+ return `<label class="${c}">${to?'End date':l}<input data-p="${p}.${k}" data-t="${tt}" value="${esc(v)}" placeholder="${h}" ${tt=='d'?'readonly':''} ${tt=='n'?'inputmode="decimal"':'autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"'}></label>`};
+const sumH=(a,i)=>`<span class="nm">${i}</span><span class="md"><b>${esc(a[0])}</b><small>${esc(a[1])}</small></span><span class="rt"><b>${esc(a[2])}</b><small>${esc(a[3])}</small></span><span>▾</span>`;
+const taSum=m=>{const date=sd(m.date||''),to=isTo(m),t1=to?`${date} → ${sd(m.left||'')} · TO`:[date,(m.by||'').trim()].filter(x=>x.trim()).join(' · '),
+ route=[m.from,m.to].map(x=>(x||'').trim()).filter(Boolean).join(' → '),l=(m.left||'').trim(),a=(m.arr||'').trim(),times=!to&&(l||a)?`${l} – ${a}`:'',obj=to?(m.obj||'').trim():'',
+ t2=[route,times,obj].filter(Boolean).join(' · ')||'Tap to fill in',amt=(m.amt||'').trim();return[t1||'New journey',t2,amt?amt+'/-':'',pctText(m.pct)]};
+const cjSum=m=>{const t1=[sd(m.date||''),(m.by||'').trim()].filter(x=>x.trim()).join(' · '),route=[m.from,m.to].map(x=>(x||'').trim()).filter(Boolean).join(' → '),km=(m.km||'').trim(),amt=(m.amt||'').trim();
+ return[t1||'New entry',[route,km?km+' km':''].filter(Boolean).join(' · ')||'Tap to fill in',amt?amt+'/-':'','']};
+// ---- OT duty hours (same rules as Android)
+const tnum=s=>{const t=String(s).trim().replace('½','.5');return t===''||isNaN(Number(t))?null:Number(t)},seg=(a,b)=>b<=a?b+24-a:b-a;
+const cell=s=>{const t=String(s||'').trim().toUpperCase();if(!t||t=='-'||t=='REST')return{k:0};const p=t.split('/').map(tnum);if(p.some(x=>x===null))return{k:3};return p.length==1?{k:1,a:p[0]}:p.length==2?{k:2,a:p[0],b:p[1]}:{k:3}};
+function dutyHrs(f,t){f=cell(f);t=cell(t);if(f.k==3||t.k==3)return null;if(f.k==1&&t.k==1)return seg(f.a,t.a);if(f.k==2&&t.k==2)return Math.max(0,f.b-f.a)+seg(t.a,t.b);if(f.k==2&&t.k==0)return Math.max(0,f.b-f.a);if(f.k==0&&t.k==2)return seg(t.a,t.b);return null}
+const numTxt=d=>d.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+const PRE=[['00/06½','22/00'],['00/06½',''],['14','22½'],['06','14½'],['00','08½'],['08','16½'],['16','00½']];
+const dd=i=>{const s=pd(S.ot.start);return s?new Date(s.getFullYear(),s.getMonth(),s.getDate()+i):null};
+const p2=x=>String(x).padStart(2,'0');
+const dayBadge=i=>{const d=dd(i);return d?`Day ${i+1}  ·  ${p2(d.getDate())}-${p2(d.getMonth()+1)}-${p2(d.getFullYear()%100)}`:`Day ${i+1}`};
+const dayTitle=i=>{const d=dd(i);return d?`${d.toLocaleDateString('en-US',{weekday:'short'})} ${p2(d.getDate())}-${p2(d.getMonth()+1)}`:`Day ${i+1}`};
+const daySum=i=>{const x=S.otd[i],g=k=>(x[k]||'').trim(),rest=['rf','af'].some(k=>g(k).toUpperCase()=='REST'),sp=(a,b)=>!a&&!b?'-':!b?a:a+'-'+b,
+ t2=rest?(g('rt')?'REST · '+g('rt'):'REST'):!g('rf')&&!g('rt')&&!g('af')&&!g('at')?'Tap to fill in':`Roster ${sp(g('rf'),g('rt'))}  ·  Actual ${sp(g('af'),g('at'))}`;return sumH([dayTitle(i),t2,g('tot')||'-','Total'],i+1)};
+const sumInner=(g,i)=>g=='ta'?sumH(taSum(S.ta[i]),i+1):g=='cj'?sumH(cjSum(S.cj[i]),i+1):daySum(i);
+const updSum=(g,i)=>{const e=$('sm-'+g+'-'+i);if(e)e.innerHTML=sumInner(g,i)};
+const sa=(i,k,v)=>{if((S.otd[i][k]||'')!==v)setv(`otd.${i}.${k}`,v)};
+function recalc(i){const x=S.otd[i],a=dutyHrs(x.af,x.at),r=dutyHrs(x.rf,x.rt);
+ if(!MT[i])sa(i,'tot',a==null?'-':numTxt(a));
+ if(!ME[i]){const ex=a!=null&&r!=null?a-r:0;sa(i,'et',ex>.001?numTxt(ex):'-')}
+ updSum('ot',i)}
+function refresh(i){const x=S.otd[i];MT[i]=!dash(x.tot);ME[i]=!dash(x.et);recalc(i);if(!String(x.ef||'').trim())sa(i,'ef','-');updSum('ot',i)}
+const refreshAll=()=>{for(let i=0;i<14;i++)refresh(i);sync()};
+function otUpd(){for(let i=0;i<14;i++){const b=$('bd-'+i);if(b)b.textContent=dayBadge(i);updSum('ot',i)}stat()}
+function otPrefill(){if(!(S.ot.station||'').trim())S.ot.station=S.emp.hq||'';if(!(S.ot.basic||'').trim())S.ot.basic=S.emp.pay||''}
+function otc(){const o=S.ot,r=o.type||'C',ei=r.startsWith('EI'),tot=S.otd.slice(0,ei?7:14).reduce((s,d)=>s+n(d.tot),0),h=Math.max(0,tot-n(o.roster)),base=n(o.basic)*(1+n(o.da)/100)+n(o.ta);
+ const [lim,f1,f2]={I:[0,0,.0104],'EI-S':[0,0,.0062],'EI-D':[12,.0056,.0075]}[r]||[6,.0069,.0092],k1=Math.min(h,lim),k2=Math.max(0,h-lim);
+ const m1=k1*base*f1,m2=k2*base*f2;return{tot,h,base,da:n(o.basic)*n(o.da)/100,k1,k2,r1:base*f1,r2:base*f2,m1,m2,sum:m1+m2,amt:Math.round(m1+m2)}}
+function stats(){let s='';
+ if(tab==1){const e=S.ta.filter(m=>(m.date||'').trim());s=[[S.ta.length,'Journeys'],[daysN(e),'Days'],[fmN(e.reduce((a,m)=>a+parse(m.pct),0))+'%','TA %'],[fmN(e.reduce((a,m)=>a+parse(m.amt),0))+'/-','Amount']]}
+ if(tab==2)s=[[S.cj.length,'Entries'],[fmN(S.cj.reduce((a,m)=>a+parse(m.km),0)),'Total KM'],[fmN(S.cj.reduce((a,m)=>a+parse(m.amt),0))+'/-','Amount']];
+ if(tab==3){const c=otc();s=[[fmN(c.h),'OT hours'],[fmN(c.base),'Rate base'],['Rs '+c.amt,'OT amount']]}
+ return s?`<div class="stats" id="st">${s.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`:''}
+const stat=()=>{const s=$('st');if(s)s.outerHTML=stats()};
+const cardH=(k,i,word,body)=>`<div class="card cd${OP[k]==i?' op':''}" id="c-${k}-${i}"><div class="sm" id="sm-${k}-${i}" onclick="op('${k}',${i})">${sumInner(k,i)}</div><div class="pn"><div class="row"><b>${word} ${i+1}</b><span class="mu" onclick="op('${k}',-1)">Tap to close</span><button class="ib" onclick="mv('${k}',${i},-1)">↑</button><button class="ib" onclick="mv('${k}',${i},1)">↓</button><button class="del" onclick="del('${k}',${i})">✕</button></div>${body}</div></div>`;
+const segH=(k,a,lab,full,labs)=>`<div class="sl">${lab}${full?`<b>${full[S.ot[k]]||''}</b>`:''}</div><div class="seg">${a.map((v,i)=>`<button class="${S.ot[k]==v?'on':''}" onclick="S.ot.${k}='${v}';sync();render()">${labs?labs[i]:v}</button>`).join('')}</div>`;
+const dayH=i=>{const rows=[['ROSTER','rf','rt'],['ACTUAL','af','at'],['EXTRA','ef','et']];
+ return `<div class="card cd${OP.ot==i?' op':''}" id="c-ot-${i}"><div class="sm" id="sm-ot-${i}" onclick="op('ot',${i})">${daySum(i)}</div><div class="pn"><div class="row"><b id="bd-${i}">${dayBadge(i)}</b><span class="mu" onclick="op('ot',-1)">Tap to close</span><button class="del" onclick="rstDay(${i})">Reset</button></div>
+ <div class="chips" onpointerdown="event.preventDefault()"><button onclick="put(${i},'/')">/</button><button onclick="put(${i},'½')">½</button><button onclick="pre(${i},'REST','22/00',1)">REST-22/00</button><button onclick="pre(${i},'REST','',2)">REST</button>${PRE.map(p=>`<button onclick="pre(${i},'${p[0]}','${p[1]}')">${p[1]?p[0]+'-'+p[1]:p[0]}</button>`).join('')}</div>
+ ${rows.map(r=>`<div class="d5">${r[0]}${fld('otd.'+i,r[1],'From','x')}${fld('otd.'+i,r[2],'To','x')}</div>`).join('')}<div class="d5">TOTAL${fld('otd.'+i,'tot','Total hours (auto, editable)','n','sp')}</div></div></div>`};
+function render(){
+ $('tabs').innerHTML=T.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};render()">${t}</button>`).join('');
+ $('add').style.display=tab==1||tab==2?'block':'none';$('add').textContent=tab==2?'+ Add entry':'+ Add journey';$('bar').style.display=tab?'flex':'none';
+ $('bar').innerHTML=tab==2?'<button class="p1" onclick="cpdf(1)">PDF · 1 PAGE</button><button class="p2" onclick="cpdf(2)">PDF · HALF PAGE</button>':tab==3?'<button class="p2" onclick="opdf()">OT VOUCHER PDF</button>':'<button class="p1" onclick="tpdf(2)">PDF · 2 PAGE</button><button class="p2" onclick="tpdf(1)">PDF · 1 PAGE</button>';
+ if(tab==3)otPrefill();
+ let h=stats();const F=(p,a)=>a.map(e=>fld(p,e[0],e[1],e[2],e[3]||'h')).join('');
+ if(tab==0)h+=`<div class="card"><h3>WHO</h3><div class="g">${F('emp',E.slice(0,3))}</div></div><div class="card"><h3>POSTING</h3><div class="g">${F('emp',E.slice(3,6))}</div></div><div class="card"><h3>PAY &amp; DATES</h3><div class="g">${F('emp',E.slice(6))}</div></div><p style="color:var(--mu);font-size:13px">Used by all three bills. Saves are named and keep these details together with all three bills.</p>`;
+ if(tab==1)h+=S.ta.map((m,i)=>{const p='ta.'+i;return cardH('ta',i,'Journey',`<div class="g">${F(p,TA)}</div><div class="chips"><button onclick="chip('ta',${i},'BY ROAD')">BY ROAD</button><button onclick="chip('ta',${i},'TO')">TO (range)</button></div><div class="g">${fld(p,'obj','Object of the journey','t','f')}</div>`)}).join('');
+ if(tab==2)h+=S.cj.map((m,i)=>{const p='cj.'+i;return cardH('cj',i,'Entry',`<div class="g">${fld(p,'date','Date','d')}${fld(p,'by','Journey done by','t')}</div><div class="chips"><button onclick="chip('cj',${i},'BUS')">BUS</button><button onclick="chip('cj',${i},'AUTO')">AUTO</button></div><div class="g">${fld(p,'from','From station','t')}${fld(p,'to','To station','t')}${fld(p,'km','KM','n')}${fld(p,'amt','Amount','n')}</div>`)}).join('');
+ if(tab==3)h+=`<div class="card"><h3>DUTY</h3>${segH('type',['C','EI-S','EI-D','I'],'Type of roster',RF)}${segH('cls',['C','D'],'Classification of employee',null,['Group C','Group D'])}<div class="g">${fld('ot','station','Station')}${fld('ot','roster','Roster duty hours (total)','n')}${fld('ot','start','OT period start date','d','f')}</div></div>
+ <div class="card"><h3>PAY</h3><div class="g3">${fld('ot','basic','Basic','n')}${fld('ot','da','DA %','n')}${fld('ot','ta','TA','n')}</div></div>
+ <div class="card"><h3>REASON FOR EXTRA DUTY</h3><label>Reason<textarea rows="3" data-p="ot.reason" data-t="t" placeholder="DUE TO VACANCY" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">${esc(S.ot.reason)}</textarea></label></div>
+ <p style="color:var(--mu);font-size:13px">Name, designation, PF no., department and month come from the employee details. Station and Basic follow Headquarters and Basic Pay.</p><h3 style="font-size:12px;letter-spacing:.08em;color:var(--mu)">DAILY DUTY · 14 DAYS</h3><p style="color:var(--mu);font-size:13px">Tap a day to open it. A duty like 14-22½ fills roster and actual hours; REST fills both. Dates follow the OT period start date. EI rosters print the first 7 days, C and I print all 14.</p>${S.ot&&S.otd.map((d,i)=>dayH(i)).join('')}`;
+ $('app').innerHTML=h}
+// ---- cards
+function op(k,i){OP[k]=i;render();if(i>=0)setTimeout(()=>{const e=$(`c-${k}-${i}`);e&&e.scrollIntoView({block:'start',behavior:'smooth'})},90)}
+function mv(k,i,d){const j=i+d,a=S[k];if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];if(OP[k]==i)OP[k]=j;sync();render();op(k,j)}
+function del(k,i){S[k].splice(i,1);OP[k]=-1;sync();render();toast(k=='ta'?'Journey removed':'Entry removed')}
+function addRow(){const k=tab==1?'ta':'cj',mx=k=='ta'?35:23;if(S[k].length>=mx)return toast(k=='ta'?'Maximum 35 journeys (27 + 8)':'Maximum 23 entries');S[k].push({date:today()});sync();op(k,S[k].length-1)}
+function chip(k,i,v){const p=`${k}.${i}.by`;setv(p,v);hook(p)}
+function applyMode(i){const L=document.querySelector(`[data-p="ta.${i}.left"]`);if(!L)return;const to=isTo(S.ta[i]);L.closest('label').firstChild.nodeValue=to?'End date':'Time left';L.readOnly=to;L.dataset.t=to?'d':'t';L.placeholder=to?'Pick date':'09:30'}
+function put(i,t){const e=LAST[i]||document.querySelector(`[data-p="otd.${i}.af"]`);e.focus();e.setRangeText(t,e.selectionStart,e.selectionEnd,'end');e.dispatchEvent(new Event('input',{bubbles:true}))}
+function pre(i,a,b,m){const set=(k,v)=>setv(`otd.${i}.${k}`,v);set('rf',a);if(m!=2)set('rt',b);set('af',a);if(m!=2)set('at',b);recalc(i);otUpd();sync()}
+function rstDay(i){for(const k of['rf','rt','af','at','ef','et','tot'])setv(`otd.${i}.${k}`,'');refresh(i);otUpd();sync()}
+// ---- typing rules: CAPITALS, letters+digits for ID, digits for numbers, spaces trimmed
+function hook(p,el){const a=p.split('.'),g=a[0],i=+a[1],k=a[2];
+ if(p=='emp.pay')S.ot.basic=S.emp.pay||'';
+ if(g=='ta'||g=='cj'){updSum(g,i);if(g=='ta'&&k=='by')applyMode(i)}
+ if(g=='otd'){const x=S.otd[i];if(['rf','rt','af','at'].includes(k))recalc(i);if(k=='tot'){MT[i]=!dash(x.tot);updSum('ot',i)}if(k=='et')ME[i]=!dash(x.et)}
+ if(g=='ot'||g=='otd')otUpd();sync();stat()}
+document.addEventListener('input',e=>{const el=e.target,p=el.dataset.p;if(!p)return;const t=el.dataset.t;let v=el.value;
+ if(t=='n')v=v.replace(/[^0-9.]/g,'');else if(t=='a')v=v.toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');else if(t=='x')v=v.toUpperCase().replace(/[^\p{L}\p{N}./½-]/gu,'');else if(t=='t')v=v.toUpperCase();
+ if(v!==el.value){const c=el.selectionStart,d=el.value.length-v.length;el.value=v;try{el.setSelectionRange(c-d,c-d)}catch(_){}}
+ setp(p,v);hook(p,el)});
+document.addEventListener('focusout',e=>{const el=e.target,p=el.dataset&&el.dataset.p;if(!p)return;const t=el.value.trim();if(t!==el.value){el.value=t;setp(p,t);hook(p,el)}
+ const a=p.split('.');if(a[0]=='otd'&&['ef','et','tot'].includes(a[2])){refresh(+a[1]);otUpd();sync()}});
+document.addEventListener('focusin',e=>{const el=e.target,p=el.dataset&&el.dataset.p;if(!p)return;const a=p.split('.');
+ if(a[0]=='otd'&&['rf','rt','af','at','ef','et'].includes(a[2]))LAST[a[1]]=el;if(a[0]=='otd'&&['ef','et','tot'].includes(a[2]))setTimeout(()=>el.select(),0)});
+function trimAll(){const f=o=>{for(const k in o)if(typeof o[k]=='string')o[k]=o[k].trim()};f(S.emp);S.ta.forEach(f);S.cj.forEach(f);f(S.ot);S.otd.forEach(f);sync();document.querySelectorAll('[data-p]').forEach(el=>{if(el.value!==el.value.trim())el.value=el.value.trim()})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)trimAll()});
+// ---- date picker (Android style: tap the box, pick a date, stored dd-mm-yyyy)
+document.addEventListener('click',e=>{const el=e.target;if(el.dataset&&el.dataset.t=='d'&&el.dataset.p)pick(el)});
+let tg;function pick(el){tg=el;const p=el.dataset.p,fb=/^ta\.\d+\.left$/.test(p)?gv(p.replace(/left$/,'').replace(/\.$/,'').split('.').slice(0,2).join('.')).date:'',d=pd(el.value)||pd(fb)||new Date(),dp=$('dp');
+ dp.value=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+ const r=(el.closest('label')||el).getBoundingClientRect();Object.assign(dp.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});dp.classList.add('on');
+ try{dp.focus({preventScroll:true})}catch(_){}try{dp.showPicker()}catch(_){try{dp.click()}catch(__){}}}
+function dpOff(){const dp=$('dp');dp.classList.remove('on');Object.assign(dp.style,{left:'0',top:'0',width:'1px',height:'1px'})}
+function dpDone(v){dpOff();if(!v||!tg)return;const[y,m,d]=v.split('-');tg.value=`${d}-${m}-${y}`;tg.dispatchEvent(new Event('input',{bubbles:true}))}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>document.body.classList.toggle('kb',visualViewport.height<innerHeight*.75));
+// ---- toast / dialogs
+function toast(m){let t=$('tt');if(!t){t=document.createElement('div');t.id='tt';document.body.appendChild(t)}t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2200)}
+function modal(h){let m=$('md');if(!m){m=document.createElement('div');m.id='md';document.body.appendChild(m)}m.innerHTML=`<div class="mb" onclick="if(event.target==this)mclose()"><div class="mc">${h}</div></div>`}
+const mclose=()=>{const m=$('md');if(m)m.innerHTML=''};
+// ---- named saves (same kinds as Android: everything / journeys / entries / OT)
+const KIND=['full','jrn','cj','ot'],slots=()=>JSON.parse(localStorage.getItem('octbill-slots')||'{}'),putS=a=>localStorage.setItem('octbill-slots',JSON.stringify(a));
+const cp=o=>JSON.parse(JSON.stringify(o)),keys=()=>{const s=slots()[KIND[tab]]||{};return Object.keys(s).sort((a,b)=>s[b].t-s[a].t)};
+const dataOf=k=>cp(k=='full'?{emp:S.emp,ta:S.ta,cj:S.cj,ot:S.ot,otd:S.otd}:k=='jrn'?S.ta:k=='cj'?S.cj:{ot:S.ot,otd:S.otd});
+function defName(){const nm=(S.emp.name||'').trim(),m=pd(S.emp.month),mm=m?MON[m.getMonth()]+'-'+p2(m.getFullYear()%100):today();return nm?nm+' '+mm:'Bill '+mm}
+function sv(){trimAll();modal(`<h3>Save as</h3><input id="sn" value="${esc(defName())}"><div class="mr"><button onclick="mclose()">Cancel</button><button class="p1" onclick="doSave()">Save</button></div>`);setTimeout(()=>{const e=$('sn');e.focus();e.select()},50)}
+function doSave(){const k=KIND[tab],nm=$('sn').value.trim();if(!nm)return toast('Please type a name');const a=slots(),s=a[k]=a[k]||{},w=()=>{s[nm]={t:Date.now(),d:dataOf(k)};putS(a);mclose();toast('Saved: '+nm)};if(s[nm]){if(confirm('"'+nm+'" already exists. Replace it?'))w()}else w()}
+function ld(){const ks=keys(),s=slots()[KIND[tab]]||{};if(!ks.length)return toast('Nothing saved yet');
+ modal(`<h3>Saved bills (tap to load)</h3>${ks.map((k,i)=>{const t=new Date(s[k].t);return `<div class="ld"><div onclick="doLoad(${i})">${esc(k)}<small>${p2(t.getDate())}-${p2(t.getMonth()+1)}-${p2(t.getFullYear()%100)} ${p2(t.getHours())}:${p2(t.getMinutes())}</small></div><button class="del" onclick="delSlot(${i})">✕</button></div>`}).join('')}<div class="mr"><button onclick="mclose()">Close</button></div>`)}
+function doLoad(i){const k=KIND[tab],nm=keys()[i],d=cp(slots()[k][nm].d);if(k=='full')Object.assign(S,d);else if(k=='jrn')S.ta=d;else if(k=='cj')S.cj=d;else{S.ot=d.ot;S.otd=d.otd}fix(S);Object.assign(OP,{ta:-1,cj:-1,ot:-1});refreshAll();mclose();render();toast('Loaded: '+nm)}
+function delSlot(i){const k=KIND[tab],nm=keys()[i];if(!confirm('Delete "'+nm+'"?'))return;const a=slots();delete a[k][nm];putS(a);mclose();ld()}
+function clr(){const m=['Clear all employee details and all three bills on screen?','Remove every journey on screen?','Remove every entry on screen?','Clear the OT details and all 14 days?'][tab];if(!confirm(m))return;
+ if(tab==0)S=blank();if(tab==1)S.ta=[{date:today()}];if(tab==2)S.cj=[{date:today()}];if(tab==3){S.ot={type:'C',cls:'C'};S.otd=Array.from({length:14},()=>({}))}
+ Object.assign(OP,{ta:-1,cj:-1,ot:-1});refreshAll();render()}
+
+// ---- exact Contingent bill PDF (port of the Android drawing code, Carlito font)
+const b64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+async function fonts(d,fam='Carlito'){for(const [f,st] of [[fam+'-Regular.ttf','normal'],[fam+'-Bold.ttf','bold']]){const r=await fetch(f);if(!r.ok)throw Error('Missing font file '+f);d.addFileToVFS(f,b64(await r.arrayBuffer()));d.addFont(f,fam,st)}}
+async function loadFonts(d){for(const f of ['Carlito','LiberationSans']){try{await fonts(d,f);return f}catch(_){}}throw Error('Font files not found next to index.html (need Carlito-Regular.ttf + Carlito-Bold.ttf, or LiberationSans-Regular.ttf + LiberationSans-Bold.ttf)')}
+const ONES=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],TENS=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const b100=x=>x<20?ONES[x]:TENS[Math.floor(x/10)]+(x%10?' '+ONES[x%10]:''),b1000=x=>(x>=100?ONES[Math.floor(x/100)]+' Hundred'+(x%100?' and ':''):'')+b100(x%100);
+function words(n){if(n<=0)return'Zero';const m=Math.floor(n/1e6),t=Math.floor(n/1e3)%1000,r=n%1000,p=[];if(m)p.push(b1000(m)+' Million');if(t)p.push(b1000(t)+' Thousand');if(r){if(p.length&&r<100)p.push('and');p.push(b1000(r))}return p.join(' ')}
+const pd=s=>{const p=String(s||'').trim().split(/[-/. ]+/).filter(Boolean).map(Number);if(p.length!=3||p.some(isNaN))return null;let[d,m,y]=p;if(y<100)y+=2000;return m<1||m>12||d<1||d>31?null:new Date(y,m-1,d)};
+const sd=s=>{const d=pd(s);return d?[d.getDate(),d.getMonth()+1,d.getFullYear()%100].map(x=>String(x).padStart(2,'0')).join('-'):s};
+const fmN=v=>v==Math.floor(v)?String(v):v.toFixed(2);
+function H(d,ox,oy,fam='Carlito'){
+ const W=(s,z,b)=>{d.setFont(fam,b?'bold':'normal');d.setFontSize(z);return d.getTextWidth(s)};
+ const ln=(x1,y1,x2,y2,w)=>{d.setLineWidth(w);d.setLineCap('square');d.line(x1+ox,y1+oy,x2+ox,y2+oy)};
+ const tb=(s,x,y,z,b=false,a='left',mw=0)=>{if(!s)return;let q=z;while(mw>0&&W(s,q,b)>mw&&q>6.5)q-=.25;if(mw>0&&W(s,q,b)>mw){while(s.length>1&&W(s+'..',q,b)>mw)s=s.slice(0,-1);s+='..'}W(s,q,b);d.text(s,x+ox,y+oy,{align:a})};
+ const tbu=(s,x,y,z,a,mw,th=1.1,gap=-1)=>{if(!s)return;let q=z;while(mw>0&&W(s,q,true)>mw&&q>5.5)q-=.25;const w=W(s,q,true);tb(s,x,y,q,true,a);const x0=a=='center'?x-w/2:a=='right'?x-w:x,yy=y+(gap>=0?gap:q*.18+.7);ln(x0,yy,x0+w,yy,th)};
+ return{W,ln,tb,tbu}}
+function conti(d,full,h,e,ox,oy,fam='Carlito'){
+ const {W,ln,tb,tbu}=H(d,ox,oy,fam);
+ const x=full?[42.5,123.8,401.3,452.4,554.7]:[31.2,112.5,421.4,472.5,579.2],cE=full?[123.8,212.7,243.5,328.6,368.1,401.3]:[112.5,214.2,243.2,346.2,388.1,421.4],hiE=full?479.7:499.7,nR=full?23:5,yTop=full?96.6:85.4,yHd=full?131.1:115.4,yMid=full?113.9:100.4,rh=full?17.235:15,
+ bWR=full?35.7:36.5,bPF=full?50.7:51.5,bCB=full?50.5:51.3,bNm=full?68.9:66.7,bHq=full?89.6:81.4,bMo=full?89.9:81.7,bPt=full?109:96.7,bHd=full?117.6:104.2,bFt=full?126.3:111.7,xL=x[0]+1,xPF=full?92.6:81.2,desL=full?264.8:282.4,depL=full?411.9:432,monL=full?306.2:326.3,fromH=full?171.95:167.15,toH=full?286.05:294.7,titleX=full?298.7:298.4;
+ tb('W.R.',xL,bWR,11,true);tb('G/16/F-1RB(B-1)G1362',x[4]-8.5,bWR,11,true,'right');tb('PF NO.',xPF,bPF,11);tbu('CONTIGENT BILL',titleX,bCB,12,'center',0,1.19,1.9);
+ tb('NAME',xL,bNm,11);tb('DESIGNATION',desL,bNm,11);tb('DEPARTMENT',depL,bNm-.3,10);tb('HEADQUARTER',xL,bHq,10);tb('FOR THE MONTH OF',monL,bMo,11);
+ const vL=cE[0]+3;tb(h.pf,vL,bPF+.3,12,true,'left',105);tb(h.name,vL,bNm,11,true,'left',desL-vL-8);const dX=cE[3]+4;tb(h.desig,dX,bNm,11,true,'left',depL-dX-6);
+ tb(h.dept,(hiE+x[4])/2,bNm,11,true,'center',x[4]-hiE-4);const hqC=(cE[0]+cE[1])/2,hqMax=2*Math.min(hqC-(xL+66),(monL-6)-hqC);tb(h.hq,hqC,bHq,11,true,'center',hqMax);
+ const md=pd(h.month),mon=md?['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][md.getMonth()]+'-'+String(md.getFullYear()%100).padStart(2,'0'):'';tb(mon,(x[2]+x[3])/2,bMo,11,true,'center',x[3]-x[2]-2);
+ ln(x[0]-.9,yTop,x[4]+.9,yTop,1.75);ln(x[1]-.8,yMid,x[2]+.9,yMid,1.75);ln(x[0]-.4,yHd,x[1]+.4,yHd,.75);ln(x[1]-.3,yHd,x[2]+.4,yHd,1.75);ln(x[2]-.4,yHd,x[3]+.4,yHd,.75);ln(x[3]-.3,yHd,x[4]+.3,yHd,1.75);
+ for(let i=1;i<=nR;i++){const y=yHd+rh*i;ln(x[0]-.4,y,x[4]+.3,y,.75)}
+ const yB=yHd+rh*(nR+1);ln(x[0]-.4,yB,x[2]+.4,yB,.75);ln(x[3]-.5,yB,x[4]+.3,yB,.75);ln(x[2]-.4,yB-.6,x[3]+.5,yB-.6,.5);ln(x[2]-.4,yB+.6,x[3]+.5,yB+.6,.5);
+ for(const xi of x){ln(xi,yTop-.8,xi,yHd+.7,1.75);ln(xi,yHd-.3,xi,yB+.4,.75)}
+ tb('PARTICULAR',(x[1]+x[2])/2,bPt,11,false,'center');tb('DATE',(x[0]+x[1])/2,bHd,11,false,'center');tb('AMOUNT',(x[2]+x[3])/2,bHd,11,false,'center');tb('REMARKS',(x[3]+x[4])/2,bHd,11,false,'center');tb('FROM',fromH,bFt,11,false,'center');tb('TO',toH,bFt,11,false,'center');
+ const fs=12.5;e.slice(0,nR).forEach((m,r)=>{const bl=yHd+rh*r+rh/2+fs*.34,c='center';tb(sd(m.date),(x[0]+x[1])/2,bl,fs,false,c,x[1]-x[0]-6);const fr=m.from||'';tb(fr,(cE[0]+cE[1])/2,bl,fs,false,c,cE[1]-cE[0]-6);if(fr.trim())tb('TO',(cE[1]+cE[2])/2,bl,fs,false,c);tb(m.to,(cE[2]+cE[3])/2,bl,fs,false,c,cE[3]-cE[2]-6);tb(m.by,(cE[3]+cE[4])/2,bl,9.5,true,c,cE[4]-cE[3]-3);const km=(m.km||'').trim();if(km)tb(km+'KM',(cE[4]+cE[5])/2,bl,fs,false,c,cE[5]-cE[4]-2);tb((m.amt||'').trim(),(x[2]+x[3])/2,bl,fs,false,c,x[3]-x[2]-4)});
+ const total=e.reduce((a,m)=>a+n(m.amt),0),tbase=yHd+rh*nR+rh/2+12*.34;tb('TOTAL',(x[0]+x[1])/2,tbase,12,true,'center');if(total>0)tb(words(Math.floor(total))+' Only',x[2]-1,tbase-.4,10.5,true,'right',x[2]-x[1]-70);tb(fmN(total)+'/-',(x[2]+x[3])/2,tbase,12,true,'center',x[3]-x[2]-2);
+ const o=full?[10.6,24.8,57.1,75.1,93.1,129.1,143.3]:[11.3,26.3,56.3,71.3,86.3,116.3,131.3],dots='\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026';
+ tb('Certified that the above expenses have actually been paid by me in discharge of Railway duty and',x[0]+14.6,yB+o[0],10);tb('that the amount claim has been actually spent and that the expenditure was necessary and inavoidable.',x[0]+1,yB+o[1],10);
+ tb('Signature'+dots+'\u2026',x[2]+1,yB+o[2],10);tb('Designation'+dots,x[2]+1,yB+o[3],10);tb('Certified',x[2]+1,yB+o[4],10);tb('Counter signed'+dots+'\u2026',x[0]+3.2,yB+o[5],10);tb('Signature'+dots+'..',x[2]+1,yB+o[5],10);tb('Designation'+dots,x[2]+1,yB+o[6],10)}
+// ---- exact TA bill PDF (port of the Android drawing code, Liberation Sans font)
+const TX=[50.3,100.7,145.5,190.4,235.2,276.9,318.7,363.5,408.3,453.1,540.9],TRH=17.48,PF_DX=-20,HQ_DX=-20,SCALE_DX=10,T_SX=1.9,T_SY=22;
+const daysText=k=>k+' '+(k<=1?'DAY':'DAYS');
+const taLeft=m=>isTo(m)?sd(m.left||''):(m.left||'');
+const taLines=e=>e.map(m=>({date:sd(m.date||''),mode:m.by||'',left:taLeft(m),arr:m.arr||'',from:m.from||'',to:m.to||'',pct:pctText(m.pct||''),rate:(m.amt||'').trim(),obj:m.obj||''}));
+const taTot=e=>({pct:fmN(e.reduce((a,m)=>a+parse(m.pct),0))+'%',rate:fmN(e.reduce((a,m)=>a+parse(m.amt),0))+'/-'});
+function taTop(P,h){const {W,tb,ln}=P,C='center',Z=11;
+ tb('TRAVELLING ALLOWANCE JOURNAL',314.8,68.3,12,true,C);tb('RULES BY WHICH GOVERNED',310.2,85.7,12,true,C);
+ tb('G 37 F/R4',482,68.5,11,true);ln(482,69.9,532.8,69.9,.89);tb('S.R.G/G.1677',469.8,85.9,11,true);
+ const cen=(v,l,r,y,dx=0)=>tb(v,(l+r)/2+dx,y,Z,true,C,r-l-6-2*Math.abs(dx)),end=(lb,x,z=Z)=>x+W(lb,z,false);
+ tb('PF NO -',59.7,83.8,Z);cen(h.pf||'',end('PF NO -',59.7),310.2-W('RULES BY WHICH GOVERNED',12,true)/2-4,83.8,PF_DX);
+ cen(h.dept||'',52,103,101.6);tb('Branch',105.7,101.6,Z);cen(h.div||'',end('Branch',105.7),229,101.6);
+ tb('Division/district Headquarters at',231.5,101.6,Z);cen(h.hq||'',end('Division/district Headquarters at',231.5),540.9,101.6,HQ_DX);
+ tb('Journal of duties performed by',54.6,119.3,10);cen(h.name||'',end('Journal of duties performed by',54.6,10),318,119.3);
+ tb('For which allowance for',320.1,119.7,Z);const md=pd(h.month),mon=md?MON[md.getMonth()]+'-'+p2(md.getFullYear()%100):'';
+ cen(mon,end('For which allowance for',320.1),540.9,119.7);
+ tb('is claimed',54.6,137.4,10);tb('T.A.',112.7,137.7,Z,true);tb('Designation',191.8,137.7,Z);cen(h.desig||'',end('Designation',191.8),318,137.7);
+ tb('Date of Appointment',320.1,137.7,Z);cen(sd(h.doa||''),end('Date of Appointment',320.1),540.9,137.7);
+ tb('Pay Rs',54.9,155.8,Z);cen(h.pay||'',end('Pay Rs',54.9),189,155.8);tb('Scale',191.8,155.8,Z);
+ const sx=Math.max(222,191.8+W('Scale',Z,false)+5)+SCALE_DX;tb(h.scale||'',sx,155.8,Z,true,'left',540.9-sx)}
+function taHead(P,top,p2f){const {tb,ln}=P,hb=p2f?42.5:41.9,dd=p2f?.2:0,mid=p2f?14:28,stY=p2f?10.6:17.6,ftY=p2f?31.9:38.6,C='center',cx=i=>(TX[i]+TX[i+1])/2,L=(y,a,b)=>ln(a,y,b,y,.72);
+ L(top,TX[0],TX[10]);L(top+hb,TX[0],TX[10]);L(top+mid,TX[4],TX[6]);
+ for(let k=0;k<=10;k++)ln(TX[k],k==5?top+mid:top,TX[k],top+hb,.72);
+ const t=(s,x,y)=>tb(s,x,y,11,false,C);
+ t('Month',cx(0),top+12.8+dd);t('&',cx(0),top+24.6+dd);t('Date',cx(0),top+36.4+dd);
+ t('NO. of',cx(1),top+12.8+dd);t('Train/',cx(1),top+24.6+dd);t('Steamer',cx(1),top+36.4+dd);
+ t('Time',cx(2),top+18.7+dd);t('Left',cx(2),top+30.5+dd);t('Time',cx(3),top+18.7+dd);t('Arrived',cx(3),top+30.5+dd);
+ t('Station',(TX[4]+TX[6])/2,top+stY);t('From',cx(4),top+ftY);t('To',cx(5),top+ftY);
+ t('Kilo-',cx(6),top+18.7+dd);t('Meter',cx(6),top+30.5+dd);t('Day &',cx(7),top+18.7+dd);t('Night',cx(7),top+30.5+dd);
+ t('Rate Rs.',cx(8),top+18.7+dd);t('P.',cx(8),top+30.5+dd);t('Object of Journey',cx(9),top+24.6+dd)}
+// rows: {t:'j'|'n'|'a'|'b', ln, thick}; j journey, n normal, a only+total, b only
+function taGrid(d,P,top,rs){const {W,tb,ln}=P,nn=rs.length,C='center',L=(y,a,b,w=.72)=>ln(a,y,b,y,w),V=(x,a,b)=>ln(x,a,x,b,.72),
+ vis=(t,k)=>t=='a'?(k==0||k>6):t=='b'?(k==0||k==10):true;
+ for(let i=0;i<=nn;i++){const y=top+TRH*i,ab=i>0?rs[i-1].t:' ',bl=i<nn?rs[i].t:' ';
+  if(ab=='j'&&bl=='j'){L(y,TX[0],TX[6]);L(y,TX[7],TX[10])}else L(y,TX[0],TX[10]);
+  if(i>0&&rs[i-1].thick){L(y-.7,TX[7],TX[9]);L(y+.7,TX[7],TX[9])}}
+ for(let k=0;k<=10;k++){let st=-1;for(let i=0;i<=nn;i++){const on=i<nn&&vis(rs[i].t,k),y=top+TRH*i;if(on&&st<0)st=y;if(!on&&st>=0){V(TX[k],st,y);st=-1}}}
+ let i=0;while(i<nn){if(rs[i].t=='j'){let j=i;while(j<nn&&rs[j].t=='j')j++;const cy=top+TRH*(i+j)/2,w=W('MORE THAN 8 KMS',11,true);
+   d.setFont(P.fam,'bold');d.setFontSize(11);d.text('MORE THAN 8 KMS',344.7+P.ox,cy+w/2+P.oy,{angle:90});i=j}else i++}
+ rs.forEach((row,r)=>{const m=row.ln;if(!m)return;const y0=top+TRH*r;
+  if(row.t=='j'){const cs=11,os=9.5,by=y0+TRH/2+cs*.35,oy=y0+TRH/2+os*.35,cells=[m.date,m.mode,m.left,m.arr,m.from,m.to];
+   for(let k=0;k<6;k++)tb(cells[k],(TX[k]+TX[k+1])/2,by,cs,false,C,TX[k+1]-TX[k]-4);
+   tb(m.pct,(TX[7]+TX[8])/2,by,cs,false,C,TX[8]-TX[7]-3);tb(m.rate,(TX[8]+TX[9])/2,by,cs,false,C,TX[9]-TX[8]-3);tb(m.obj,(TX[9]+TX[10])/2,oy,os,false,C,TX[10]-TX[9]-4)}
+  else{const by=y0+12.4;tb(m.days,(TX[7]+TX[8])/2,by,11,true,C,TX[8]-TX[7]-2);tb(m.pct,(TX[7]+TX[8])/2,by,11,true,C,TX[8]-TX[7]-2);tb(m.rate,(TX[8]+TX[9])/2,by,11,true,C,TX[9]-TX[8]-2);
+   if(row.t=='a')tb(m.words,(TX[0]+TX[7])/2,by,11,true,C,TX[7]-TX[0]-8);if(row.t=='b')tb(m.words,(TX[0]+TX[10])/2,by,11,true,C,TX[10]-TX[0]-8)}});
+ return top+TRH*nn}
+function taCert(P,yEnd,dy,sy){const {tb}=P,y=yEnd+dy;
+ tb("I hereby certify that above mentioned as absent on duty from his Headquarter's station during the",102.2,y,10);
+ tb('period charged for the bill on railway business and that the officer performed the journey by Railway sea/',54.6,y+14,10);
+ tb('Air and was allowed/not allowed free pass of locomotion at the expences of Government Local Fund.',54.6,y+28,10);
+ const s=yEnd+sy;tb('countersigned',51.8,s,10,true);tb('controlling officer',147,s,10,true);tb('signature of Head Office',244.9,s,10,true);tb('Signature of T.A.Claiming Officer',373.2,s,10,true)}
+// draws the bill on d: kind 2 = two pages (27 + 8 journeys), kind 1 = one page (19 journeys); h = emp details, e = journeys with a date
+function taDraw(d,kind,h,e,fam='LiberationSans'){const P=H(d,T_SX,T_SY,fam);P.d=d;P.fam=fam;P.ox=T_SX;P.oy=T_SY;
+ const jr=l=>l.map(x=>({t:'j',ln:x})),blank=k=>Array.from({length:k},()=>({t:'j'})),nr=(x,thick)=>({t:'n',ln:x,thick});
+ if(kind==2){const e1=e.slice(0,27),e2=e.slice(27);
+  taTop(P,h);taHead(P,161.2,false);
+  taGrid(d,P,203.1,[...jr(taLines(e1)),...blank(27-e1.length),nr({days:daysText(daysN(e1))},true),nr(taTot(e1),true)]);
+  d.addPage();P.tb('PAGE - (2)',295.6,65,11,true,'center');taHead(P,68,true);
+  const yEnd=taGrid(d,P,110.5,[nr(taTot(e1),true),nr({days:daysText(daysN(e1))},true),...jr(taLines(e2)),...blank(8-e2.length),
+   nr({days:daysText(daysN(e))},true),nr(taTot(e),true),{t:'n'},{t:'b',ln:{words:words(Math.trunc(e.reduce((a,m)=>a+parse(m.amt),0)))+' Only'}},...Array.from({length:6},()=>({t:'n'}))]);
+  taCert(P,yEnd,25.1,95)}
+ else{taTop(P,h);taHead(P,161.2,false);const tt=taTot(e);
+  const yEnd=taGrid(d,P,203.1,[...jr(taLines(e)),...blank(19-e.length),nr({days:daysText(daysN(e))},true),
+   {t:'a',thick:true,ln:{pct:tt.pct,rate:tt.rate,words:words(Math.trunc(e.reduce((a,m)=>a+parse(m.amt),0)))+' Only'}}]);
+  taCert(P,yEnd,25.7,95.6)}}
+// ---- end TA bill PDF
+
+const pw=()=>null;
+let PB=null,PU='',PN='';
+function showPdf(d,name){PB=d.output('blob');PN=name;if(PU)URL.revokeObjectURL(PU);PU=URL.createObjectURL(PB);
+ modal(`<h3>${name}</h3><p>Your PDF is ready.</p><div class="mr"><button onclick="mclose()">Close</button><button onclick="dlPdf()">Download</button><a class="lk p1" href="${PU}" target="_blank" rel="noopener">Open PDF</a></div>`)}
+async function dlPdf(){try{const f=new File([PB],PN,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:PN});return}catch(e){if(e&&e.name=='AbortError')return}}
+ const a=document.createElement('a');a.href=PU;a.download=PN;document.body.appendChild(a);a.click();a.remove();toast('Downloading…')}catch(x){alert('Download error: '+x.message)}}
+async function tpdf(kind){trimAll();const e=S.ta.filter(m=>(m.date||'').trim()),mx=kind==1?19:35;
+ if(e.length>mx)return alert('This format holds max '+mx+' journeys (you have '+e.length+')');
+ const w=pw();try{const E=S.emp,h={pf:E.id,dept:E.dept,div:E.div,hq:E.hq,name:E.name,month:E.month,desig:E.desig,doa:E.appt,pay:E.pay,scale:E.scale};
+ const d=new jspdf.jsPDF({unit:'pt',format:[595,842]});let fam='LiberationSans';try{await fonts(d,fam)}catch(_){fam='Carlito';await fonts(d,fam);toast('LiberationSans fonts not found, using Carlito')}taDraw(d,kind,h,e,fam);
+ showPdf(d,'TA BILL.pdf',w)}catch(x){w&&w.close();alert('PDF error: '+x.message)}}
+async function cpdf(kind){trimAll();const e=S.cj.filter(m=>['date','from','to','amt'].some(k=>(m[k]||'').trim())),mx=kind==1?23:5;
+ if(e.length>mx)return alert('This format holds max '+mx+' entries (you have '+e.length+')');
+ const w=pw();try{const h={pf:S.emp.id,name:S.emp.name,desig:S.emp.desig,dept:S.emp.dept,hq:S.emp.hq,month:S.emp.month};
+ const d=new jspdf.jsPDF({unit:'pt',format:[595,842]});const fam=await loadFonts(d);
+ if(kind==1)conti(d,true,h,e,-1.1,12,fam);else{conti(d,false,h,e,-7.7,12,fam);conti(d,false,h,e,-7.7,416.9,fam)}
+ showPdf(d,'CONTI BILL.pdf',w)}catch(x){w&&w.close();alert('PDF error: '+x.message)}}
+
+// ---- exact OT voucher PDF
+const hn=v=>{const w=Math.floor(v),f=v-w;return Math.abs(f)<1e-4?String(w):Math.abs(f-.5)<1e-4?w+'\u00BD':fmN(v)},hc=v=>!String(v||'').trim()?'-':String(v).trim().toUpperCase().replace(/\.5(?!\d)/g,'\u00BD');
+const addD=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k),dF=d=>[d.getDate(),d.getMonth()+1,d.getFullYear()%100].map(x=>String(x).padStart(2,'0')).join('/');
+function ot(d,fam='Carlito'){const {W,ln,tb,tbu}=H(d,-8.1,20,fam),o=S.ot,h=S.emp,r=o.type||'C',ei=r.startsWith('EI'),k=otc(),nD=ei?7:14,d0=pd(o.start),C='center',R='right';
+ const wrp=(s,mw,z,b)=>{const out=[];let c='';for(const w of s.split(' ')){if(!w&&!b)continue;const t=c?c+' '+w:w;if(c&&W(t,z,b)>mw){out.push(c);c=w}else c=t}if(c)out.push(c);return out};
+ const fit=(s,x,y,z,mw)=>{if(!s)return;let q=z;while(W(s,q,true)>mw&&q>9.5)q-=.25;if(W(s,q,true)<=mw||!s.includes(' ')){tbu(s,x,y,z,'left',mw);return}
+  const p=s.split(' ');let best=1,bw=1e9;for(let i=1;i<p.length;i++){const w=Math.max(W(p.slice(0,i).join(' '),8,true),W(p.slice(i).join(' '),8,true));if(w<bw){bw=w;best=i}}
+  const a=p.slice(0,best).join(' '),b=p.slice(best).join(' ');let z2=8.5;while(Math.max(W(a,z2,true),W(b,z2,true))>mw&&z2>5.5)z2-=.25;tbu(a,x,y-3.6,z2,'left',mw);tbu(b,x,y+4.4,z2,'left',mw)};
+ const xl=41.6,xr=569.7,rowH=(497.7-256.5)/14,fs=12.5;
+ tbu('OVERTIME VOUCHER',305.6,50.4,24,C,0,2,4.2);tb('PF NO.',55.8,77.6,12,true);tbu(h.id,168.9,77.6,12,C,110);
+ tb('DEPARTMENT',43.5,92.6,12,true);tbu(h.dept,128,92.6,12,'left',60);tb('STATION',192.6,92.6,12,true);tbu(o.station,301,92.6,12,C,118);tb('MONTH',420,92.6,12,true);
+ const md=pd(h.month),mon=md?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][md.getMonth()]+'-'+String(md.getFullYear()%100).padStart(2,'0'):'';tbu(mon,491.75,92.6,12,C,76);
+ tb('TYPE OF ROSTER',43.5,107.6,12,true);fit({C:'CONTINUOUS','EI-S':'EI','EI-D':'EI',I:'INTERMITTENT'}[r]||'',131,107.6,12,58);tb('NAME OF EMPLOYEE',192.6,107.6,12,true);tbu(h.name,304,107.6,12,'left',262);
+ tb('DESIGNATION',43.5,122.6,12,true);fit(h.desig||'',118,122.6,12,70);tb('RATE OF PAY',192.6,122.6,12,true);tbu(fmN(n(o.basic))+' + '+fmN(k.da)+' + '+fmN(n(o.ta))+' = '+fmN(k.base),263,122.6,12,'left',300);
+ tb('CLASSIFICATION OF EMPLOYEE',43.5,137.6,12,true);tbu({C:'GROUP C',D:'GROUP D'}[o.cls||'C'],203,137.6,12,'left',200);tb('TOTAL EXTRA DUTY HOURS PERFORMED IN WEEK',43.5,152.6,12,true);
+ if(d0){tbu(dF(d0),417.9,152.6,12,R,62);tbu('TO',443.6,152.6,12,C,30);tbu(dF(addD(d0,nD-1)),471.8,152.6,12,'left',62)}
+ tb('TOTAL O.T. EARNED',43.5,169.2,12,true);tb('(IN HOURS)',67.8,183.8,12,true);tbu(k.h.toFixed(1),151.5,169.2,12,'left',60);tb('IN CASH',235.8,168.7,11.5,true);tbu(String(k.amt),320.4,169.2,12,C,70);tb('IN WORDS',359.7,168.7,11.5,true);
+ if(k.amt>0){const wt=words(k.amt)+' Only';let ws=11,wl=wrp(wt,146,ws,true);while(wl.length>3&&ws>7.5){ws-=.5;wl=wrp(wt,146,ws,true)}wl.forEach((t,i)=>tbu(t,493.9,169.2+12.4*i,ws,C,148))}
+ ln(xl,204.7,xr,204.7,1.75);ln(102.5,239.2,359,239.2,.75);ln(xl,256.5,xr,256.5,.75);
+ const ys=[];for(let i=1;i<=14;i++)ys.push(256.5+rowH*i);ys.push(515,532.2);for(const y of ys){ln(xl,y,359,y,.75);ln(418.6,y,471.2,y,.75);ln(512.4,y,xr,y,.75)}
+ ln(xl,549.4,419.4,549.4,1.75);ln(418.6,549.4,471.2,549.4,.75);ln(470.4,549.4,xr,549.4,1.75);
+ [[42.5,203.9,550.3,1.75],[102.8,203.9,550.3,.75],[150.3,238.8,498.1,.75],[191.6,203.9,498.1,.75],[234.7,238.8,498.1,.75],[282.2,203.9,498.1,.75],[319.8,238.8,498.1,.75],[358.6,203.9,550.3,.75],[419,203.9,549.8,.75],[470.8,203.9,549.8,.75],[512.7,203.9,550.3,.75],[568.8,203.9,550.3,1.75]].forEach(v=>ln(v[0],v[1],v[0],v[2],v[3]));
+ const mids=[126.55,170.95,213.15,258.45,301,339.2];tb('DATE',72.65,234.7,12,true,C);tb('ROSTER DUTY',147.2,218.8,12,true,C,86);tb('HOURS',147.2,233.4,12,true,C);tb('ACTUAL DUTY',236.9,218.8,12,true,C,86);tb('HOURS',236.9,233.4,12,true,C);
+ tb('EXTRA DUTY',320.4,219,11,true,C,74);tb('HOURS',320.4,232.5,11,true,C);tb('REASON',388.8,220.9,11,true,C);tb('FOR EXTRA',388.8,234.4,11,true,C,56);tb('DUTY',388.8,247.9,11,true,C);tb('TOTAL',444.9,234.7,12,true,C);
+ tb('INITIAL',491.75,220.5,11.5,true,C,44);tb('OF THE',491.75,234.5,11.5,true,C,44);tb('STAFF',491.75,248.5,11.5,true,C);tb('REMARKS',540.75,234.7,12,true,C,54);for(let i=0;i<6;i++)tb(i%2?'TO':'FROM',mids[i],251.9,12,true,C,40);
+ for(let i=0;i<nD;i++){const bl=256.5+rowH*i+rowH/2+fs*.34,x=S.otd[i]||{},v=[x.rf,x.rt,x.af,x.at,x.ef,x.et];tb(d0?dF(addD(d0,i)):'-',72.65,bl,fs,false,C,56);for(let j=0;j<6;j++)tb(hc(v[j]),mids[j],bl,fs,false,C,40);tb(hc(x.tot),444.9,bl,fs,false,C,46)}
+ const rs=(o.reason||'').replace(/\n/g,' ').trim();
+ if(rs){const cx=388.8,cy=(256.5+549.4)/2;let z=12.5,rl=wrp(rs,278,z,false);while(rl.length*z*1.2>54&&z>6.5){z-=.5;rl=wrp(rs,278,z,false)}const lh=z*1.2;
+  rl.forEach((t,i)=>{let q=z;while(W(t,q,false)>280&&q>6.5)q-=.25;const w=W(t,q,false),dy=-(rl.length-1)*lh/2+i*lh+z*.34;d.text(t,cx+dy-8.1,cy+w/2+20,{angle:90})})}
+ const lab=['TOTAL DUTY HOURS','ROSTER DUTY HOURS','O.T. HOURS'],lb=[511.1,528.4,545.6],rt=[497.7,515,532.2],v2=[hn(k.tot),hn(n(o.roster)),hn(k.h)];
+ for(let i=0;i<3;i++){tb(lab[i],230.7,lb[i],14,true,C,240);tb(v2[i],444.9,rt[i]+rowH/2+fs*.34,fs,false,C,46)}
+ tb('O.T. RATE : FIRST RATE',315.5,562.8,14,true,R);if(k.k1>0)tbu('@ '+fmN(k.k1)+' X '+fmN(k.r1)+' = '+fmN(k.m1),444.3,562.8,14,C,180,1.2);
+ tb('O.T. RATE : SECOND RATE',315.6,580.1,14,true,R);if(k.k2>0)tbu('@ '+fmN(k.k2)+' X '+fmN(k.r2)+' = '+fmN(k.m2),444.3,580.1,14,C,180,1.2);
+ tb('TOTAL AMOUNT',318.8,597.3,14,true,R);tbu(fmN(k.sum)+'        R/O    '+k.amt,444.3,597.3,14,C,190,1.2);
+ const e1='\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026';
+ tb('O.T. claimed in this bill is correct previously it was not obtained. Temporary exemtion',43.5,614.5,14);tb('has been obtained and duty entered with reason in O.T. Register of \u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026.\u2026\u2026\u2026',43.5,631.8,14);
+ tb('Station on page No. '+e1+'..\u2026..  Sr. No. \u2026\u2026\u2026\u2026\u2026\u2026..\u2026\u2026\u2026\u2026\u2026.\u2026\u2026\u2026\u2026\u2026\u2026\u2026..',43.5,649,14);tb('STATION',101.8,694.5,14,false,R);tb('DATE',101.9,712.5,14,false,R);tb('S.S. SIGNATURE',420,712.5,14)}
+async function opdf(){trimAll();const w=pw();try{const d=new jspdf.jsPDF({unit:'pt',format:[595,842]});const fam=await loadFonts(d);ot(d,fam);showPdf(d,'OT BILL.pdf',w)}catch(x){w&&w.close();alert('PDF error: '+x.message)}}
+refreshAll();
+render();
+</script></body></html>
